@@ -94,7 +94,7 @@ public partial class MainWindow : Window
         ReceiverPanel.Visibility = IsReceiverMode ? Visibility.Visible : Visibility.Collapsed;
         AddressBox.IsEnabled = _client is null;
         CodeBox.IsEnabled = _client is null;
-        QuickControlsExpander.IsEnabled = !IsReceiverMode && _client is not null;
+        QuickControlsExpander.IsEnabled = !IsReceiverMode;
         if (IsReceiverMode)
         {
             RefreshOwnIp();
@@ -154,7 +154,8 @@ public partial class MainWindow : Window
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.ButtonState == MouseButtonState.Pressed)
+        if (e.ButtonState == MouseButtonState.Pressed &&
+            !IsInteractiveElement(e.OriginalSource as DependencyObject, TitleBar))
         {
             DragMove();
         }
@@ -223,19 +224,99 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void FindUsbAddress_Click(object sender, RoutedEventArgs e)
+    {
+        IPAddress[] usbAddresses = RemoteSecurity.GetUsbAddresses().ToArray();
+        if (usbAddresses.Length == 0)
+        {
+            SetStatus("Kein USB-Netzwerkadapter gefunden. USB-Ethernet/RNDIS/Tethering aktivieren.");
+            return;
+        }
+
+        ConnectionButton.IsEnabled = false;
+        try
+        {
+            SetStatus("Suche TouchBridge auf dem USB-Netzwerk...");
+            IPAddress? found = null;
+            foreach (IPAddress usbAddress in usbAddresses)
+            {
+                IPAddress[] candidates = RemoteSecurity.GetUsbCandidateAddresses(usbAddress).ToArray();
+                IPAddress[] prioritized = candidates
+                    .OrderBy(candidate => candidate.GetAddressBytes()[3] == 1 ? 0 :
+                                          candidate.GetAddressBytes()[3] == 2 ? 1 :
+                                          candidate.GetAddressBytes()[3] == 254 ? 2 : 3)
+                    .ToArray();
+
+                var probes = prioritized.Select(async candidate =>
+                {
+                    using var client = new System.Net.Sockets.TcpClient();
+                    using var timeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(350));
+                    try
+                    {
+                        await client.ConnectAsync(candidate, RemoteSecurity.Port, timeout.Token);
+                        return candidate;
+                    }
+                    catch (Exception ex) when (ex is System.Net.Sockets.SocketException or
+                                               TimeoutException or
+                                               OperationCanceledException or
+                                               IOException)
+                    {
+                        return null;
+                    }
+                }).ToArray();
+
+                IPAddress?[] results = await Task.WhenAll(probes);
+                found = results.FirstOrDefault(candidate => candidate is not null);
+                if (found is not null)
+                {
+                    break;
+                }
+            }
+
+            if (found is null)
+            {
+                SetStatus("Kein TouchBridge-Empfänger über USB gefunden.");
+                return;
+            }
+
+            AddressBox.Text = found.ToString();
+            SaveSavedAddress(found.ToString());
+            SetStatus($"USB-Empfänger gefunden: {found}");
+        }
+        finally
+        {
+            ConnectionButton.IsEnabled = true;
+        }
+    }
+
     private void PasteCode_Click(object sender, RoutedEventArgs e)
     {
         try
         {
-            MatchCollection matches = Regex.Matches(Clipboard.GetText(), @"(?<!\d)\d{6}(?!\d)");
-            if (matches.Count != 1)
+            string text = Clipboard.GetText();
+            MatchCollection codeMatches = Regex.Matches(text, @"(?<!\d)\d{6}(?!\d)");
+            if (codeMatches.Count != 1)
             {
                 SetStatus("Bitte genau einen sechsstelligen Verbindungscode in die Zwischenablage kopieren.");
                 return;
             }
 
-            CodeBox.Text = matches[0].Value;
-            SetStatus("Verbindungscode eingefügt.");
+            MatchCollection addressMatches = Regex.Matches(text, @"(?<![\d.])(?:25[0-5]|2[0-4]\d|1?\d{1,2})(?:\.(?:25[0-5]|2[0-4]\d|1?\d{1,2)){3}(?![\d.])");
+            if (addressMatches.Count >= 1 &&
+                IPAddress.TryParse(addressMatches[0].Value, out IPAddress? address) &&
+                address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork &&
+                RemoteSecurity.IsPrivateAddress(address))
+            {
+                AddressBox.Text = address.ToString();
+                CodeBox.Text = codeMatches[0].Value;
+                SaveSavedAddress(address.ToString());
+                SetStatus("IP-Adresse und Verbindungscode eingefügt.");
+            }
+            else
+            {
+                CodeBox.Text = codeMatches[0].Value;
+                SetStatus("Verbindungscode eingefügt.");
+            }
         }
         catch (Exception ex) when (ex is InvalidOperationException or
                                    System.Runtime.InteropServices.ExternalException)
@@ -252,11 +333,16 @@ public partial class MainWindow : Window
             return;
         }
 
-        string addresses = string.Join(", ", RemoteSecurity.GetPrivateAddresses()
-            .Select(address => address.ToString()));
+        string[] usbAddresses = RemoteSecurity.GetUsbAddresses()
+            .Select(address => address.ToString())
+            .ToArray();
+        string[] privateAddresses = RemoteSecurity.GetPrivateAddresses()
+            .Select(address => address.ToString())
+            .ToArray();
+        string addresses = string.Join(", ", usbAddresses.Concat(privateAddresses).Distinct());
         try
         {
-            Clipboard.SetText($"{addresses}\n{_receiverCode}");
+            Clipboard.SetText($"IP: {addresses}\nCODE: {_receiverCode}");
             SetStatus("IP-Adresse und Verbindungscode kopiert.");
         }
         catch (System.Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
@@ -272,11 +358,17 @@ public partial class MainWindow : Window
             return;
         }
 
-        string addresses = string.Join(", ", RemoteSecurity.GetPrivateAddresses()
-            .Select(address => address.ToString()));
+        string[] usbAddresses = RemoteSecurity.GetUsbAddresses()
+            .Select(address => address.ToString())
+            .ToArray();
+        string[] privateAddresses = RemoteSecurity.GetPrivateAddresses()
+            .Select(address => address.ToString())
+            .ToArray();
+        string addresses = string.Join(", ", usbAddresses.Concat(privateAddresses).Distinct());
         OwnIpText.Text = string.IsNullOrWhiteSpace(addresses)
             ? "Keine private IPv4-Adresse gefunden"
             : addresses;
+        OwnIpText.ToolTip = OwnIpText.Text;
     }
 
     private async void ConnectionButton_Click(object sender, RoutedEventArgs e)
@@ -344,8 +436,7 @@ public partial class MainWindow : Window
         _receiverCode = code;
         _receiverCertificate = certificate;
         _receiver = receiver;
-        string addresses = string.Join(", ", RemoteSecurity.GetPrivateAddresses().Select(address => address.ToString()));
-        ReceiverDetailsText.Text = $"Code: {code}   ·   IP: {(string.IsNullOrWhiteSpace(addresses) ? "Nicht gefunden" : addresses)}";
+        ReceiverDetailsText.Text = $"Code: {code}";
         ReceiverFingerprintText.Text = RemoteSecurity.GetFingerprint(certificate);
         ReceiverFingerprintPanel.Visibility = Visibility.Visible;
         SetStatus("Empfänger läuft. Verbindung am Ziel-PC jeweils bestätigen.");
@@ -696,8 +787,11 @@ public partial class MainWindow : Window
     }
 
     private bool IsControlPanelTouch(DependencyObject? source)
+        => IsInteractiveElement(source, TouchSurface);
+
+    private static bool IsInteractiveElement(DependencyObject? source, DependencyObject root)
     {
-        while (source is not null && !ReferenceEquals(source, TouchSurface))
+        while (source is not null && !ReferenceEquals(source, root))
         {
             if (source is Control)
             {
@@ -733,8 +827,12 @@ public partial class MainWindow : Window
             return;
         }
 
-        SendButton(button, true);
-        SendButton(button, false);
+        bool pressed = SendButton(button, true);
+        bool released = SendButton(button, false);
+        if (pressed && released)
+        {
+            SetStatus(button == "left" ? "Linksklick gesendet." : "Rechtsklick gesendet.");
+        }
     }
 
     private void ReleaseAll_Click(object sender, RoutedEventArgs e)
@@ -742,6 +840,10 @@ public partial class MainWindow : Window
         if (_client?.TrySend(new { type = "release" }) != true)
         {
             SetStatus("Keine aktive Verbindung.");
+        }
+        else
+        {
+            SetStatus("Maus- und Tasteneingaben losgelassen.");
         }
 
         _dragLockActive = false;
@@ -763,14 +865,20 @@ public partial class MainWindow : Window
 
         string[] parts = shortcut.Split('+');
         int[] keys = parts.Select(GetVirtualKey).ToArray();
+        bool sent = true;
         foreach (int key in keys)
         {
-            SendKey(key, true);
+            sent = SendKey(key, true) && sent;
         }
 
         foreach (int key in keys.Reverse())
         {
-            SendKey(key, false);
+            sent = SendKey(key, false) && sent;
+        }
+
+        if (sent)
+        {
+            SetStatus($"Tastenkombination {shortcut} übermittelt.");
         }
     }
 
@@ -786,7 +894,7 @@ public partial class MainWindow : Window
             tag.StartsWith("launcher:", StringComparison.Ordinal))
         {
             string app = tag["launcher:".Length..];
-            _client.TrySend(new { type = "launch", app });
+            SendRemoteCommand(new { type = "launch", app }, "Startbefehl an Empfänger übermittelt.");
         }
     }
 
@@ -800,7 +908,7 @@ public partial class MainWindow : Window
 
         if (sender is FrameworkElement { Tag: string action })
         {
-            _client.TrySend(new { type = "window", action });
+            SendRemoteCommand(new { type = "window", action }, "Fensterbefehl an Empfänger übermittelt.");
         }
     }
 
@@ -839,7 +947,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        _client.TrySend(new { type = "custom-launch", command });
+        SendRemoteCommand(new { type = "custom-launch", command }, "Startbefehl an Empfänger übermittelt.");
     }
 
     private void SystemAction_Click(object sender, RoutedEventArgs e)
@@ -870,7 +978,7 @@ public partial class MainWindow : Window
             }
         }
 
-        _client.TrySend(new { type = "system", action });
+        SendRemoteCommand(new { type = "system", action }, "PC-Befehl an Empfänger übermittelt.");
     }
 
     private void SendText_Click(object sender, RoutedEventArgs e)
@@ -881,10 +989,23 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (_client?.TrySend(new { type = "text", text = TextToSendBox.Text }) != true)
+        SendRemoteCommand(new { type = "text", text = TextToSendBox.Text }, "Text an Empfänger übermittelt.");
+    }
+
+    private bool SendRemoteCommand(object command, string confirmation)
+    {
+        if (_client?.TrySend(command) != true)
         {
-            SetStatus("Keine aktive Verbindung.");
+            if (_client is null)
+            {
+                SetStatus("Keine aktive Verbindung.");
+            }
+
+            return false;
         }
+
+        SetStatus(confirmation);
+        return true;
     }
 
     private void SendMove(Point delta)
@@ -911,14 +1032,14 @@ public partial class MainWindow : Window
         }
     }
 
-    private void SendButton(string button, bool down) =>
-        _client?.TrySend(new { type = "button", button, down });
+    private bool SendButton(string button, bool down) =>
+        _client?.TrySend(new { type = "button", button, down }) == true;
 
     private void SendWheel(int dx, int dy) =>
         _client?.TrySend(new { type = "wheel", dx, dy });
 
-    private void SendKey(int key, bool down) =>
-        _client?.TrySend(new { type = "key", key, down });
+    private bool SendKey(int key, bool down) =>
+        _client?.TrySend(new { type = "key", key, down }) == true;
 
     private static int GetVirtualKey(string key) => key switch
     {

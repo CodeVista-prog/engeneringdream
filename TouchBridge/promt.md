@@ -1,1 +1,0 @@
-du bist ein proffesioneller app desingner, haue dir an für was die app da ist, ioch will alle Funktionen aber am ender nurein einzelnes graues dunkles touchpad wo ich mit gesten alles steuern kann, also passe das desing so an das es so hochwertig wie ein apple trackpad ist aber 1000 mal besser.

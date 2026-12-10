@@ -12,23 +12,23 @@
         FontFamily="Segoe UI Variable, Segoe UI">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="0" ResizeBorderThickness="8"
-                      GlassFrameThickness="0" CornerRadius="18"/>
+                      GlassFrameThickness="0" CornerRadius="20"/>
     </WindowChrome.WindowChrome>
 
     <Window.Resources>
-        <SolidColorBrush x:Key="Muted" Color="#929299"/>
-        <SolidColorBrush x:Key="Subtle" Color="#77777F"/>
-        <SolidColorBrush x:Key="Surface" Color="#232327"/>
-        <SolidColorBrush x:Key="SurfaceHover" Color="#2D2D32"/>
+        <SolidColorBrush x:Key="Muted" Color="#96969D"/>
+        <SolidColorBrush x:Key="Subtle" Color="#777780"/>
+        <SolidColorBrush x:Key="Surface" Color="#29292D"/>
+        <SolidColorBrush x:Key="SurfaceHover" Color="#343438"/>
 
         <Style TargetType="TextBox">
-            <Setter Property="Height" Value="40"/>
-            <Setter Property="Padding" Value="12,8"/>
-            <Setter Property="Foreground" Value="#F4F4F6"/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="10,7"/>
+            <Setter Property="Foreground" Value="#F7F7F8"/>
             <Setter Property="Background" Value="#17171A"/>
-            <Setter Property="BorderBrush" Value="#343439"/>
+            <Setter Property="BorderBrush" Value="#3A3A40"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CaretBrush" Value="#F4F4F6"/>
+            <Setter Property="CaretBrush" Value="#F7F7F8"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -36,14 +36,13 @@
                         <Border x:Name="Field" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="10">
+                                CornerRadius="9">
                             <ScrollViewer x:Name="PART_ContentHost"
                                           Margin="{TemplateBinding Padding}"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsKeyboardFocused" Value="True">
                                 <Setter TargetName="Field" Property="BorderBrush" Value="#777C85"/>
-                                <Setter TargetName="Field" Property="Background" Value="#1C1C20"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Field" Property="Opacity" Value="0.45"/>
@@ -55,12 +54,12 @@
         </Style>
 
         <Style TargetType="Button">
-            <Setter Property="Height" Value="40"/>
+            <Setter Property="Height" Value="38"/>
             <Setter Property="MinWidth" Value="38"/>
             <Setter Property="Padding" Value="12,0"/>
-            <Setter Property="Foreground" Value="#ECECEE"/>
+            <Setter Property="Foreground" Value="#F0F0F2"/>
             <Setter Property="Background" Value="{StaticResource Surface}"/>
-            <Setter Property="BorderBrush" Value="#3A3A40"/>
+            <Setter Property="BorderBrush" Value="#3D3D43"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -68,7 +67,7 @@
                         <Border x:Name="Surface" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="10">
+                                CornerRadius="9">
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
                         </Border>
@@ -78,8 +77,7 @@
                                         Value="{StaticResource SurfaceHover}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Surface" Property="Background"
-                                        Value="#1A1A1D"/>
+                                <Setter TargetName="Surface" Property="Background" Value="#1A1A1D"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Surface" Property="Opacity" Value="0.42"/>
@@ -91,11 +89,11 @@
         </Style>
 
         <Style TargetType="ToggleButton">
-            <Setter Property="Height" Value="40"/>
+            <Setter Property="Height" Value="38"/>
             <Setter Property="Padding" Value="12,0"/>
-            <Setter Property="Foreground" Value="#ECECEE"/>
+            <Setter Property="Foreground" Value="#F0F0F2"/>
             <Setter Property="Background" Value="{StaticResource Surface}"/>
-            <Setter Property="BorderBrush" Value="#3A3A40"/>
+            <Setter Property="BorderBrush" Value="#3D3D43"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -103,17 +101,17 @@
                         <Border x:Name="Surface" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="10">
+                                CornerRadius="9">
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Surface" Property="Background" Value="#62666F"/>
-                                <Setter TargetName="Surface" Property="BorderBrush" Value="#7D828C"/>
+                                <Setter TargetName="Surface" Property="Background" Value="#676B74"/>
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#858993"/>
                             </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Surface" Property="BorderBrush" Value="#606067"/>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.42"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -122,25 +120,25 @@
         </Style>
 
         <Style TargetType="RadioButton">
-            <Setter Property="Foreground" Value="#A9A9AF"/>
+            <Setter Property="Foreground" Value="#A7A7AD"/>
             <Setter Property="Height" Value="34"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
                         <Border x:Name="Surface" Background="Transparent"
                                 BorderBrush="Transparent" BorderThickness="1"
-                                CornerRadius="9" Padding="12,0">
+                                CornerRadius="8" Padding="12,0">
                             <ContentPresenter HorizontalAlignment="Center"
                                               VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Surface" Property="Background" Value="#3A3A40"/>
-                                <Setter TargetName="Surface" Property="BorderBrush" Value="#48484E"/>
+                                <Setter TargetName="Surface" Property="Background" Value="#424247"/>
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#505055"/>
                                 <Setter Property="Foreground" Value="#FFFFFF"/>
                             </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Surface" Property="Background" Value="#303035"/>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.42"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -149,8 +147,8 @@
         </Style>
     </Window.Resources>
 
-    <Border Margin="10" CornerRadius="22" Background="#B60F0F11"
-            BorderBrush="#36FFFFFF" BorderThickness="1" ClipToBounds="True">
+    <Border Margin="10" CornerRadius="21" Background="#C5111114"
+            BorderBrush="#35FFFFFF" BorderThickness="1" ClipToBounds="True">
         <Border.Effect>
             <DropShadowEffect BlurRadius="28" ShadowDepth="8"
                               Opacity="0.48" Color="#000000"/>
@@ -160,25 +158,23 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="48"/>
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="34"/>
+                <RowDefinition Height="28"/>
             </Grid.RowDefinitions>
 
-            <!-- Minimal title rail -->
             <Grid Grid.Row="0" x:Name="TitleBar"
                   MouseLeftButtonDown="TitleBar_MouseLeftButtonDown"
-                  Background="#E517171A" Margin="1,1,1,0">
+                  Background="#E817171A" Margin="1,1,1,0">
                 <StackPanel Orientation="Horizontal" Margin="16,0"
                             VerticalAlignment="Center">
-                    <Ellipse Width="9" Height="9" Fill="#5AD6C2" Margin="0,0,9,0"/>
+                    <Ellipse Width="8" Height="8" Fill="#70C8B8" Margin="0,0,9,0"/>
                     <TextBlock Text="TouchBridge" FontSize="12"
-                               FontWeight="SemiBold"
-                               VerticalAlignment="Center"/>
+                               FontWeight="SemiBold" VerticalAlignment="Center"/>
                     <Border x:Name="ConnectionBadge" Margin="12,0,0,0"
-                            Height="26" CornerRadius="13"
-                            Background="#221F1F22" BorderBrush="#34343A"
-                            BorderThickness="1" Padding="9,0">
+                            Height="24" CornerRadius="12"
+                            Background="#231F1F22" BorderBrush="#34343A"
+                            BorderThickness="1" Padding="8,0">
                         <StackPanel Orientation="Horizontal">
-                            <Ellipse x:Name="ConnectionIndicator" Width="7" Height="7"
+                            <Ellipse x:Name="ConnectionIndicator" Width="6" Height="6"
                                      Fill="#636B73" Margin="0,0,7,0"/>
                             <TextBlock x:Name="ConnectionStatusText" Text="Getrennt"
                                        Foreground="#C5C5CA" FontSize="10"
@@ -188,7 +184,7 @@
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
-                            Margin="0,0,13,0" VerticalAlignment="Center">
+                            Margin="0,0,12,0" VerticalAlignment="Center">
                     <Border CornerRadius="10" Background="#17171A"
                             BorderBrush="#343439" BorderThickness="1"
                             Padding="3" Margin="0,0,8,0">
@@ -209,98 +205,31 @@
                 </StackPanel>
             </Grid>
 
-            <!-- Connection and trackpad -->
-            <Grid Grid.Row="1" Margin="10,8,10,6">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="52"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-
-                <Border Grid.Row="0" CornerRadius="14" Margin="2,0,2,8"
-                        Background="#D91A1A1D" BorderBrush="#42FFFFFF"
+            <Grid Grid.Row="1" Margin="12,8,12,6">
+                <Border x:Name="TrackpadShell" CornerRadius="26"
+                        ClipToBounds="True" BorderBrush="#4DFFFFFF"
                         BorderThickness="1">
-                    <Grid Margin="10,0">
-                        <StackPanel x:Name="ControllerPanel"
-                                    Orientation="Horizontal"
-                                    VerticalAlignment="Center">
-                            <TextBlock Text="ZIEL" Foreground="{StaticResource Subtle}"
-                                       FontSize="9" FontWeight="SemiBold"
-                                       VerticalAlignment="Center" Margin="0,0,7,0"/>
-                            <TextBox x:Name="AddressBox" Width="164"
-                                     ToolTip="Private IPv4-Adresse des Ziel-PCs"/>
-                            <TextBlock Text="CODE" Foreground="{StaticResource Subtle}"
-                                       FontSize="9" FontWeight="SemiBold"
-                                       VerticalAlignment="Center" Margin="8,0,7,0"/>
-                            <TextBox x:Name="CodeBox" Width="86" MaxLength="6"
-                                     ToolTip="Sechstelliger Verbindungscode"
-                                     PreviewTextInput="CodeBox_PreviewTextInput"
-                                     DataObject.Pasting="CodeBox_Pasting"/>
-                            <Button Content="Einfügen" Height="38" Margin="6,0,0,0"
-                                    Click="PasteCode_Click"/>
-                        </StackPanel>
-
-                        <StackPanel x:Name="ReceiverPanel" Visibility="Collapsed"
-                                    Orientation="Horizontal"
-                                    VerticalAlignment="Center">
-                            <TextBlock Text="IP" Foreground="{StaticResource Subtle}"
-                                       FontSize="9" FontWeight="SemiBold"
-                                       VerticalAlignment="Center" Margin="0,0,7,0"/>
-                            <TextBlock x:Name="OwnIpText" Text="Ermitteln..."
-                                       FontSize="12" FontWeight="SemiBold"
-                                       VerticalAlignment="Center"/>
-                            <Button Content="Aktualisieren" Height="38"
-                                    Margin="8,0,0,0"
-                                    Click="RefreshOwnIp_Click"/>
-                            <TextBlock x:Name="ReceiverDetailsText"
-                                       Text="Noch nicht gestartet"
-                                       Foreground="#A9A9AF" FontSize="10"
-                                       VerticalAlignment="Center"
-                                       Margin="10,0" TextWrapping="Wrap"
-                                       MaxWidth="240"/>
-                            <Button Content="Daten kopieren" Height="38"
-                                    Click="CopyPairingData_Click"/>
-                            <CheckBox x:Name="ScreenShareCheckBox"
-                                      Margin="10,0,0,0"
-                                      Checked="ScreenShare_CheckedChanged"
-                                      Unchecked="ScreenShare_CheckedChanged"
-                                      Content="Bildschirm teilen"/>
-                        </StackPanel>
-
-                        <Button x:Name="ConnectionButton" Content="Verbinden"
-                                Height="38" MinWidth="112"
-                                HorizontalAlignment="Right"
-                                Background="#F1F1F3" Foreground="#17171A"
-                                BorderBrush="#FFFFFF" FontWeight="SemiBold"
-                                Click="ConnectionButton_Click"/>
-                    </Grid>
-                </Border>
-
-                <Border x:Name="TrackpadShell" Grid.Row="1"
-                        CornerRadius="26" ClipToBounds="True"
-                        BorderBrush="#48FFFFFF" BorderThickness="1">
                     <Border.Background>
-                        <RadialGradientBrush GradientOrigin="0.72,0.18"
-                                             RadiusX="0.95" RadiusY="0.95">
-                            <GradientStop Color="#34343A" Offset="0"/>
-                            <GradientStop Color="#29292E" Offset="0.48"/>
+                        <RadialGradientBrush GradientOrigin="0.72,0.12"
+                                             RadiusX="1.05" RadiusY="1.05">
+                            <GradientStop Color="#3A3A3F" Offset="0"/>
+                            <GradientStop Color="#2B2B30" Offset="0.46"/>
                             <GradientStop Color="#202024" Offset="1"/>
                         </RadialGradientBrush>
                     </Border.Background>
                     <Border.Effect>
-                        <DropShadowEffect Color="#000000" BlurRadius="16"
-                                          ShadowDepth="5" Opacity="0.34"/>
+                        <DropShadowEffect Color="#000000" BlurRadius="18"
+                                          ShadowDepth="6" Opacity="0.38"/>
                     </Border.Effect>
 
                     <Grid>
-                        <Ellipse Width="520" Height="520"
-                                 HorizontalAlignment="Right"
-                                 VerticalAlignment="Top"
-                                 Margin="-210,-290,-20,0" Opacity="0.09"
+                        <Ellipse Width="460" Height="460"
+                                 HorizontalAlignment="Right" VerticalAlignment="Top"
+                                 Margin="-190,-250,-20,0" Opacity="0.10"
                                  Fill="#FFFFFF"/>
-                        <Ellipse Width="320" Height="320"
-                                 HorizontalAlignment="Left"
-                                 VerticalAlignment="Bottom"
-                                 Margin="-220,0,0,-210" Opacity="0.045"
+                        <Ellipse Width="280" Height="280"
+                                 HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                                 Margin="-180,0,0,-190" Opacity="0.05"
                                  Fill="#FFFFFF"/>
 
                         <Border x:Name="TouchSurface" Margin="1"
@@ -312,31 +241,30 @@
                                 PreviewMouseDown="TouchSurface_MouseDown">
                             <Grid>
                                 <Border Height="1" VerticalAlignment="Top"
-                                        Margin="28,0" Background="#38FFFFFF"
-                                        Opacity="0.7"/>
+                                        Margin="28,0" Background="#45FFFFFF" Opacity="0.65"/>
 
                                 <StackPanel HorizontalAlignment="Center"
-                                            VerticalAlignment="Center">
-                                    <Border Width="70" Height="70"
-                                            CornerRadius="24"
-                                            Background="#15FFFFFF"
+                                            VerticalAlignment="Center"
+                                            IsHitTestVisible="False">
+                                    <Border Width="68" Height="68"
+                                            CornerRadius="23"
+                                            Background="#16FFFFFF"
                                             BorderBrush="#42FFFFFF"
-                                            BorderThickness="1">
+                                            BorderThickness="1"
+                                            HorizontalAlignment="Center">
                                         <Grid>
                                             <Ellipse Width="42" Height="42"
-                                                     Stroke="#C7C7CC"
-                                                     StrokeThickness="1.1"
-                                                     Opacity="0.78"/>
-                                            <Ellipse Width="22" Height="22"
-                                                     Fill="#EBEBEE" Opacity="0.94"/>
-                                            <Ellipse Width="6" Height="6"
-                                                     Fill="#5A5A60"/>
+                                                     Stroke="#C9C9CE"
+                                                     StrokeThickness="1.2" Opacity="0.72"/>
+                                            <Ellipse Width="20" Height="20"
+                                                     Fill="#EFEFF1" Opacity="0.94"/>
+                                            <Ellipse Width="5" Height="5" Fill="#57575D"/>
                                         </Grid>
                                     </Border>
                                     <TextBlock x:Name="SurfaceStatusText"
-                                               Text="Nicht verbunden"
-                                               FontSize="14" FontWeight="SemiBold"
-                                               Foreground="#E8E8EB"
+                                               Text="Bereit"
+                                               FontSize="15" FontWeight="SemiBold"
+                                               Foreground="#EAEAEC"
                                                HorizontalAlignment="Center"
                                                Margin="0,14,0,0"/>
                                     <TextBlock x:Name="GestureHelpText"
@@ -346,12 +274,11 @@
                                                Margin="0,7,0,0"/>
                                 </StackPanel>
 
-                                <!-- Compact controls remain available but do not dominate -->
                                 <Border HorizontalAlignment="Left"
                                         VerticalAlignment="Bottom"
-                                        Margin="14,0,0,14" CornerRadius="11"
-                                        Padding="3" Background="#D51A1A1D"
-                                        BorderBrush="#303036"
+                                        Margin="16,0,0,16" CornerRadius="12"
+                                        Padding="3" Background="#D817171A"
+                                        BorderBrush="#34343A"
                                         BorderThickness="1">
                                     <StackPanel Orientation="Horizontal">
                                         <RadioButton x:Name="GeneralModeButton"
@@ -365,22 +292,119 @@
                                     </StackPanel>
                                 </Border>
 
+                                <Button x:Name="ConnectionButton"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Top"
+                                        Margin="0,14,14,0"
+                                        Content="Verbinden"
+                                        MinWidth="112"
+                                        Background="#F1F1F3"
+                                        Foreground="#17171A"
+                                        FontWeight="SemiBold"
+                                        Click="ConnectionButton_Click"/>
+
                                 <Expander x:Name="QuickControlsExpander"
                                           HorizontalAlignment="Right"
                                           VerticalAlignment="Bottom"
-                                          Margin="0,0,14,12"
-                                          Header="Funktionen">
-                                    <Border Width="520" MaxHeight="410"
+                                          Margin="0,0,16,14"
+                                          Header="⌘"
+                                          ExpandDirection="Up">
+                                    <Border Width="540" MaxHeight="460"
                                             Margin="0,8,0,0"
-                                            Background="#F21A1A1D"
-                                            BorderBrush="#45454B"
+                                            Background="#F217171A"
+                                            BorderBrush="#47474D"
                                             BorderThickness="1"
-                                            CornerRadius="16" Padding="14">
+                                            CornerRadius="18" Padding="14">
                                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                                             <StackPanel>
-                                                <TextBlock Text="BILD &amp; SENSORIK"
+                                                <TextBlock Text="VERBINDUNG"
                                                            Foreground="{StaticResource Muted}"
                                                            FontSize="9" FontWeight="SemiBold"/>
+
+                                                <StackPanel x:Name="ControllerPanel"
+                                                            Margin="0,8,0,0">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="82"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBox x:Name="AddressBox"
+                                                                 Margin="0,0,6,0"
+                                                                 ToolTip="Private IPv4-Adresse des Ziel-PCs"/>
+                                                        <TextBox x:Name="CodeBox" Grid.Column="1"
+                                                                 MaxLength="6"
+                                                                 ToolTip="Sechstelliger Verbindungscode"
+                                                                 PreviewTextInput="CodeBox_PreviewTextInput"
+                                                                 DataObject.Pasting="CodeBox_Pasting"/>
+                                                        <Button Grid.Column="2" Content="Einfügen"
+                                                                Margin="6,0,0,0"
+                                                                Click="PasteCode_Click"/>
+                                                    </Grid>
+                                                    <Grid Margin="0,6,0,0">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Button Content="USB suchen"
+                                                                Margin="0,0,3,0"
+                                                                Click="FindUsbAddress_Click"/>
+                                                    </Grid>
+                                                </StackPanel>
+
+                                                <Grid x:Name="ReceiverPanel"
+                                                      Visibility="Collapsed" Margin="0,8,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <TextBlock x:Name="OwnIpText"
+                                                                   Text="Ermitteln..."
+                                                                   FontSize="12" FontWeight="SemiBold"
+                                                                   TextWrapping="Wrap"/>
+                                                        <TextBlock x:Name="ReceiverDetailsText"
+                                                                   Text="Noch nicht gestartet"
+                                                                   Foreground="#A9A9AF"
+                                                                   FontSize="10" Margin="0,3,0,0"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                        <Button Content="Aktualisieren"
+                                                                Height="34" Margin="8,0,0,0"
+                                                                Click="RefreshOwnIp_Click"/>
+                                                        <Button Content="Daten kopieren"
+                                                                Height="34" Margin="6,0,0,0"
+                                                                Click="CopyPairingData_Click"/>
+                                                    </StackPanel>
+                                                </Grid>
+
+                                                <Border x:Name="ReceiverFingerprintPanel"
+                                                        Visibility="Collapsed"
+                                                        Background="#202024"
+                                                        BorderBrush="#34343A"
+                                                        BorderThickness="1" CornerRadius="10"
+                                                        Padding="10" Margin="0,8,0,0">
+                                                    <StackPanel>
+                                                        <CheckBox x:Name="ScreenShareCheckBox"
+                                                                  Content="Bildschirm übertragen"
+                                                                  Foreground="#EAEAEC"
+                                                                  Checked="ScreenShare_CheckedChanged"
+                                                                  Unchecked="ScreenShare_CheckedChanged"/>
+                                                        <TextBlock Text="ZERTIFIKAT-FINGERABDRUCK"
+                                                                   Foreground="#C7C7CC"
+                                                                   FontSize="9" FontWeight="SemiBold"
+                                                                   Margin="0,8,0,0"/>
+                                                        <TextBlock x:Name="ReceiverFingerprintText"
+                                                                   TextWrapping="Wrap"
+                                                                   Foreground="{StaticResource Muted}"
+                                                                   FontSize="10" Margin="0,4,0,0"/>
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <TextBlock Text="BILD &amp; SENSORIK"
+                                                           Foreground="{StaticResource Muted}"
+                                                           FontSize="9" FontWeight="SemiBold"
+                                                           Margin="0,14,0,0"/>
                                                 <Grid Margin="0,6,0,0">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
@@ -388,44 +412,36 @@
                                                     </Grid.ColumnDefinitions>
                                                     <StackPanel Margin="0,0,8,0">
                                                         <TextBlock Text="Zeiger"
-                                                                   Foreground="{StaticResource Subtle}"
-                                                                   FontSize="9"/>
+                                                                   Foreground="{StaticResource Subtle}" FontSize="9"/>
                                                         <Slider x:Name="PointerSensitivitySlider"
-                                                                Minimum="0.6" Maximum="3.6"
-                                                                Value="1.8"
+                                                                Minimum="0.6" Maximum="3.6" Value="1.8"
                                                                 ValueChanged="Sensitivity_ValueChanged"/>
                                                     </StackPanel>
-                                                    <StackPanel Grid.Column="1"
-                                                                Margin="8,0,0,0">
+                                                    <StackPanel Grid.Column="1" Margin="8,0,0,0">
                                                         <TextBlock Text="Scrollen"
-                                                                   Foreground="{StaticResource Subtle}"
-                                                                   FontSize="9"/>
+                                                                   Foreground="{StaticResource Subtle}" FontSize="9"/>
                                                         <Slider x:Name="ScrollSensitivitySlider"
-                                                                Minimum="1" Maximum="8"
-                                                                Value="4"
+                                                                Minimum="1" Maximum="8" Value="4"
                                                                 ValueChanged="Sensitivity_ValueChanged"/>
                                                     </StackPanel>
                                                 </Grid>
 
-                                                <WrapPanel Margin="0,10,0,8">
+                                                <WrapPanel Margin="0,8,0,8">
                                                     <Button Content="Klick links" Tag="left"
-                                                            Margin="0,0,6,6"
-                                                            Click="MouseButton_Click"/>
+                                                            Margin="0,0,6,6" Click="MouseButton_Click"/>
                                                     <Button Content="Rechtsklick" Tag="right"
-                                                            Margin="0,0,6,6"
-                                                            Click="MouseButton_Click"/>
+                                                            Margin="0,0,6,6" Click="MouseButton_Click"/>
                                                     <ToggleButton x:Name="DragLockButton"
                                                                   Content="Ziehen halten"
                                                                   Margin="0,0,6,6"
                                                                   Checked="DragLock_CheckedChanged"
                                                                   Unchecked="DragLock_CheckedChanged"/>
                                                     <Button Content="Loslassen"
-                                                            Margin="0,0,6,6"
-                                                            Click="ReleaseAll_Click"/>
+                                                            Margin="0,0,6,6" Click="ReleaseAll_Click"/>
                                                 </WrapPanel>
 
                                                 <Border x:Name="ScreenPreviewSurface"
-                                                        Height="180" CornerRadius="12"
+                                                        Height="190" CornerRadius="12"
                                                         Background="#101012"
                                                         BorderBrush="#34343A"
                                                         BorderThickness="1"
@@ -441,12 +457,12 @@
                                                                     HorizontalAlignment="Center"
                                                                     VerticalAlignment="Center"
                                                                     IsHitTestVisible="False">
-                                                            <TextBlock Text="Kein Bildschirmbild"
+                                                            <TextBlock Text="Bildschirm"
                                                                        Foreground="#C7C7CC"
                                                                        FontWeight="SemiBold"
                                                                        HorizontalAlignment="Center"/>
                                                             <TextBlock x:Name="ScreenPlaceholderHint"
-                                                                       Text="Verbinden und Bildschirmfreigabe aktivieren"
+                                                                       Text="Verbinden und Freigabe aktivieren"
                                                                        Foreground="{StaticResource Muted}"
                                                                        FontSize="10" TextWrapping="Wrap"
                                                                        TextAlignment="Center"
@@ -455,27 +471,10 @@
                                                     </Grid>
                                                 </Border>
 
-                                                <Border x:Name="ReceiverFingerprintPanel"
-                                                        Visibility="Collapsed"
-                                                        Background="#202024"
-                                                        BorderBrush="#34343A"
-                                                        BorderThickness="1" CornerRadius="10"
-                                                        Padding="10" Margin="0,10,0,0">
-                                                    <StackPanel>
-                                                        <TextBlock Text="ZERTIFIKAT-FINGERABDRUCK"
-                                                                   Foreground="#C7C7CC"
-                                                                   FontSize="9" FontWeight="SemiBold"/>
-                                                        <TextBlock x:Name="ReceiverFingerprintText"
-                                                                   TextWrapping="Wrap"
-                                                                   Foreground="{StaticResource Muted}"
-                                                                   FontSize="10" Margin="0,4,0,0"/>
-                                                    </StackPanel>
-                                                </Border>
-
                                                 <TextBlock Text="WINDOWS"
                                                            Foreground="{StaticResource Muted}"
-                                                           FontSize="10" FontWeight="SemiBold"
-                                                           Margin="3,12,0,4"/>
+                                                           FontSize="9" FontWeight="SemiBold"
+                                                           Margin="0,14,0,4"/>
                                                 <UniformGrid Columns="4">
                                                     <Button Content="Taskansicht" Tag="WIN+TAB" Margin="3" Click="Shortcut_Click"/>
                                                     <Button Content="Desktop" Tag="WIN+D" Margin="3" Click="Shortcut_Click"/>
@@ -489,8 +488,8 @@
 
                                                 <TextBlock Text="NAVIGATION"
                                                            Foreground="{StaticResource Muted}"
-                                                           FontSize="10" FontWeight="SemiBold"
-                                                           Margin="3,12,0,4"/>
+                                                           FontSize="9" FontWeight="SemiBold"
+                                                           Margin="0,12,0,4"/>
                                                 <UniformGrid Columns="4">
                                                     <Button Content="Esc" Tag="ESC" Margin="3" Click="Shortcut_Click"/>
                                                     <Button Content="Tab" Tag="TAB" Margin="3" Click="Shortcut_Click"/>
@@ -508,8 +507,8 @@
 
                                                 <TextBlock Text="MEDIEN &amp; PROGRAMME"
                                                            Foreground="{StaticResource Muted}"
-                                                           FontSize="10" FontWeight="SemiBold"
-                                                           Margin="3,12,0,4"/>
+                                                           FontSize="9" FontWeight="SemiBold"
+                                                           Margin="0,12,0,4"/>
                                                 <UniformGrid Columns="4">
                                                     <Button Content="Vorheriger" Tag="MEDIAPREV" Margin="3" Click="Shortcut_Click"/>
                                                     <Button Content="Wiedergabe" Tag="MEDIAPLAY" Margin="3" Click="Shortcut_Click"/>
@@ -527,8 +526,8 @@
 
                                                 <TextBlock Text="PC &amp; FENSTER"
                                                            Foreground="{StaticResource Muted}"
-                                                           FontSize="10" FontWeight="SemiBold"
-                                                           Margin="3,12,0,4"/>
+                                                           FontSize="9" FontWeight="SemiBold"
+                                                           Margin="0,12,0,4"/>
                                                 <UniformGrid Columns="4">
                                                     <Button Content="Sperren" Tag="lock" Margin="3" Click="SystemAction_Click"/>
                                                     <Button Content="Schlafmodus" Tag="sleep" Margin="3" Click="SystemAction_Click"/>
@@ -542,8 +541,8 @@
 
                                                 <TextBlock Text="TEXT"
                                                            Foreground="{StaticResource Muted}"
-                                                           FontSize="10" FontWeight="SemiBold"
-                                                           Margin="3,12,0,4"/>
+                                                           FontSize="9" FontWeight="SemiBold"
+                                                           Margin="0,12,0,4"/>
                                                 <TextBox x:Name="CustomCommandBox" Height="36"
                                                          Margin="3,0,3,0" Text="code"/>
                                                 <Button Content="Auf Ziel-PC starten"
@@ -571,7 +570,7 @@
                 </Border>
             </Grid>
 
-            <Grid Grid.Row="2" Margin="18,0,18,7">
+            <Grid Grid.Row="2" Margin="18,0,18,6">
                 <TextBlock x:Name="StatusText" Text="Bereit"
                            FontSize="9" Foreground="{StaticResource Muted}"
                            VerticalAlignment="Center"/>

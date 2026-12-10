@@ -2,6 +2,8 @@
 
 Stand: 2026-12-09
 
+Finaler Oberflächenstand: 2026-12-10
+
 ## Projekt und Ziel
 
 TouchBridge ist eine WPF-App fur Windows 11. Ein PC dient als Empfanger, ein anderer als Touch-Controller fur Windows und Autodesk Fusion.
@@ -9,6 +11,9 @@ TouchBridge ist eine WPF-App fur Windows 11. Ein PC dient als Empfanger, ein and
 Ziel der juengsten Aenderungen: hochwertige, dunkle, trackpad-zentrierte Oberflaeche, moeglichst einfache Verbindungseinrichtung und Erhalt aller bisherigen Funktionen.
 
 ## Aktueller Verifikationsstatus
+
+- Die Oberfläche wurde auf eine einzelne, hochwertige dunkle Trackpad-Fläche reduziert; Verbindung, Empfangen, Sensorik, Bildschirmvorschau und alle erweiterten Funktionen liegen in kompakten Overlays.
+- Das Projekt zielt auf .NET 9 (`net9.0-windows`) und baut mit dem lokal installierten SDK 9.0.321.
 
 - .NET 9 SDK `9.0.321` ist ohne Administratorrechte unter `%USERPROFILE%\.dotnet` installiert.
 - `dotnet build .\TouchBridge\TouchBridge.csproj -c Debug --no-restore`: am 2026-12-09 erfolgreich, 0 Warnungen, 0 Fehler.
@@ -40,17 +45,9 @@ Ziel der juengsten Aenderungen: hochwertige, dunkle, trackpad-zentrierte Oberfla
 - `README.md`: Verbindungsablauf und Position des Bedienfelds aktualisiert.
 - `AGENT_HANDOFF.md`: diese Uebergabe.
 
-## Noch defekte, alte Dateien
+## Projektbereinigung
 
-Diese Dateien sind im Arbeitsverzeichnis 0 Byte und weiterhin vorhanden:
-
-- `TouchBridge/MainWindow.xaml`
-- `TouchBridge/MainWindowSurface.xaml`
-- `TouchBridge/MainWindowView.xaml`
-
-Zugriffe auf sie meldeten Windows-Fehler 1392 („Datei oder Verzeichnis ist beschaedigt und nicht lesbar“). Loesch-/Verschiebeversuche mit `Remove-Item`, `Move-Item` und `ren` schlugen fehl. Keine davon ist die aktuelle Startansicht. Die Projektdatei schliesst sie aus; der erfolgreiche Debug-Build bestaetigt, dass der aktuelle Projektpfad funktioniert.
-
-Die Beschaedigung wurde nicht diagnostiziert oder repariert. Die Dateien werden durch `Page Remove` in `TouchBridge.csproj` von der WPF-Seitenerzeugung ausgeschlossen; Debug- und Release-Builds sind erfolgreich. Keine Dateisystemreparatur wie `chkdsk` ausfuehren, ohne dass Benutzer/IT diese explizit freigeben.
+Die frueheren, leeren Ersatzansichten `MainWindow.xaml`, `MainWindowSurface.xaml` und `MainWindowView.xaml` werden nicht mehr mitgefuehrt. `MainWindowPremium.xaml` ist die einzige Startansicht.
 
 ## Fehler und blockierte Schritte
 
@@ -102,4 +99,4 @@ Der Build bestaetigt Kompilierung, aber keine End-to-End-Funktion. Ohne autorisi
 - Die Eingabe von Verbindungscode aus Clipboard akzeptiert genau einen sechsstelligen Zahlenblock; mehrere passende Codes werden bewusst abgelehnt.
 - Der gespeicherte Zielwert ist nur die letzte IPv4-Adresse, kein Verbindungscode oder Geheimnis.
 - Der Empfaenger ist weiterhin opt-in, wird aber nun beim Moduswechsel automatisch gestartet; Verfuegbarkeit des Netzwerkports und Windows-Firewall muessen zur Laufzeit geprueft werden.
-- `MainWindow.xaml`/`MainWindowSurface.xaml`/`MainWindowView.xaml` nicht als Source of Truth ansehen; aktuelle Ansicht ist `MainWindowPremium.xaml`.
+- Nur `MainWindowPremium.xaml` als Source of Truth ansehen; aktuelle Ansicht ist `MainWindowPremium.xaml`.

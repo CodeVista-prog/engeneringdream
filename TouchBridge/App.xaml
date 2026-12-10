@@ -3,7 +3,4 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:TouchBridge"
              StartupUri="MainWindowPremium.xaml">
-    <Application.Resources>
-         
-    </Application.Resources>
 </Application>

@@ -23,6 +23,12 @@ Developer builds are unsigned and may be blocked by Smart App Control if Microso
 
 Run the published app on both Windows PCs. They must be on the same private network. On the PC to control, choose **Empfangen**; the receiver starts automatically and shows its private IP and six-digit code. Use **Daten kopieren** to copy them. On the HP laptop, paste or enter the code and enter the receiver's IP; the last used IP is remembered. Choose **Verbinden** and compare the certificate fingerprint with the one displayed in the receiver's **Bedienfeld**. The target PC asks for approval before accepting each connection. Windows Firewall may ask you to allow TouchBridge on private networks.
 
+## USB cable
+
+A normal passive USB-A-to-USB-A cable does not provide Ethernet and will not connect either PC by itself. Use Windows USB-Ethernet/RNDIS tethering, a USB network adapter, or a USB-C/Thunderbolt networking device that appears as an Ethernet adapter. On both PCs, enable the USB network adapter and allow it on the private network.
+
+On the controller PC, choose **USB suchen**. TouchBridge detects USB/RNDIS/tethering adapters and probes the direct-link subnet for a running receiver. It then fills the target IP; enter or paste the six-digit code and choose **Verbinden**. Standard private-network pairing and certificate approval remain active.
+
 ## Controls
 
 - The main window is a glassy, dark Apple-inspired trackpad surface with a compact title bar and connection dock. Open **Bedienfeld** on the touch surface for screen preview, shortcuts, system actions, text entry, and sensitivity settings.

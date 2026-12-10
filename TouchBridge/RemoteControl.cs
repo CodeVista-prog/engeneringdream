@@ -52,6 +52,35 @@ internal static class RemoteSecurity
                               IsPrivateAddress(address))
             .Distinct();
 
+    public static IEnumerable<IPAddress> GetUsbAddresses() =>
+        NetworkInterface.GetAllNetworkInterfaces()
+            .Where(network => network.OperationalStatus == OperationalStatus.Up &&
+                              (network.Name.Contains("usb", StringComparison.OrdinalIgnoreCase) ||
+                               network.Description.Contains("usb", StringComparison.OrdinalIgnoreCase) ||
+                               network.Description.Contains("rndis", StringComparison.OrdinalIgnoreCase) ||
+                              network.Description.Contains("remote ndis", StringComparison.OrdinalIgnoreCase) ||
+                               network.Description.Contains("tether", StringComparison.OrdinalIgnoreCase)))
+            .SelectMany(network => network.GetIPProperties().UnicastAddresses)
+            .Select(address => address.Address)
+            .Where(address => address.AddressFamily == AddressFamily.InterNetwork &&
+                              !IPAddress.IsLoopback(address) &&
+                              IsPrivateAddress(address))
+            .Distinct();
+
+    public static IEnumerable<IPAddress> GetUsbCandidateAddresses(IPAddress localAddress)
+    {
+        byte[] bytes = localAddress.GetAddressBytes();
+        for (int host = 1; host <= 254; host++)
+        {
+            if (bytes[3] == host)
+            {
+                continue;
+            }
+
+            yield return new IPAddress(new[] { bytes[0], bytes[1], bytes[2], (byte)host });
+        }
+    }
+
     public static bool IsPrivateAddress(IPAddress address)
     {
         if (address.IsIPv4MappedToIPv6)
@@ -163,7 +192,7 @@ internal sealed class RemoteClient : IAsyncDisposable
             SslStream? secureStream = null;
             try
             {
-                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(attempt == 1 ? 15 : 10));
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(attempt == 1 ? 8 : 6));
                 await tcpClient.ConnectAsync(address, RemoteSecurity.Port, timeout.Token);
                 secureStream = new SslStream(tcpClient.GetStream(), false, (_, certificate, _, _) =>
                 {
@@ -215,7 +244,9 @@ internal sealed class RemoteClient : IAsyncDisposable
             }
         }
 
-        throw lastException ?? new IOException("Verbindung konnte nicht hergestellt werden.");
+        throw new IOException(
+            $"Ziel {address}:{RemoteSecurity.Port} ist nicht erreichbar. Empfänger starten und Windows-Firewall für das private Netzwerk prüfen.",
+            lastException);
     }
 
     public bool TrySend(object message)

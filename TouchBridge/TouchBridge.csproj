@@ -11,8 +11,4 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Page Remove="MainWindow.xaml;MainWindowSurface.xaml;MainWindowView.xaml" />
-  </ItemGroup>
-
 </Project>
