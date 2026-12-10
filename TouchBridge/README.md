@@ -32,12 +32,14 @@ On the controller PC, choose **USB suchen**. TouchBridge detects USB/RNDIS/tethe
 ## Controls
 
 - The main window is a glassy, dark Apple-inspired trackpad surface with a compact title bar and connection dock. Open **Bedienfeld** on the touch surface for screen preview, shortcuts, system actions, text entry, and sensitivity settings.
+- The trackpad also supports a physical mouse: move to control the pointer, left-drag to drag, right-click to right-click, and use the mouse wheel to scroll.
 - **Windows mode:** one finger moves the pointer; tap clicks; two-finger movement scrolls; two-finger tap right-clicks.
 - **Fusion mode:** one-finger drag orbits; two-finger drag pans; pinch zooms; tap clicks.
 - **Live screen:** the controller shows a downscaled desktop preview and accepts direct touch, click, and drag on the image. Two-finger movement scrolls.
 - The receiver's **Bildschirm übertragen** checkbox is off by default and resets after each session. The receiver can also turn it off during a session.
 - Pointer and scrolling speed are adjustable. The drag-lock button holds the left mouse button while moving on the touchpad.
 - The buttons provide Windows 11 system shortcuts, virtual-desktop switching, navigation keys, copy/paste, volume controls, and text entry.
+- Additional quick controls include middle-click, volume and brightness adjustment, window snapping, and switching or creating virtual desktops through Windows shortcuts.
 - The quick-control panel also provides expanded navigation keys, media controls, display keys, common app launchers, and PC lock/sleep/power actions.
 - Window controls, monitor shortcuts, desktop shortcuts, and additional app/file launch actions are available in the quick-control panel.
 - Custom app launch commands are limited to a vetted allowlist for safer remote execution.

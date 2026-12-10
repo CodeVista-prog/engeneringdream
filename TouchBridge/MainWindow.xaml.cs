@@ -47,6 +47,10 @@ public partial class MainWindow : Window
     private int _screenSharingEnabled;
     private int _screenFrameUpdatePending;
     private BitmapSource? _latestScreenFrame;
+    private Point _mouseTrackPoint;
+    private bool _mouseTrackStarted;
+    private bool _mouseDragStarted;
+    private bool _mouseRightClickPending;
     private bool _isShuttingDown;
     private bool _allowClose;
     private readonly string _settingsPath = Path.Combine(
@@ -784,6 +788,103 @@ public partial class MainWindow : Window
         {
             TouchSurface.Focus();
         }
+
+        if (_client is null || IsControlPanelTouch(e.OriginalSource as DependencyObject))
+        {
+            if (_client is null)
+            {
+                SetStatus("Bitte zuerst eine Verbindung zum Empfänger herstellen.");
+            }
+            return;
+        }
+
+        Point point = e.GetPosition(TouchSurface);
+        _mouseTrackPoint = point;
+        _mouseTrackStarted = true;
+        _mouseDragStarted = false;
+        _mouseRightClickPending = e.ChangedButton == MouseButton.Right;
+        if (e.ChangedButton == MouseButton.Left)
+        {
+            TouchSurface.CaptureMouse();
+        }
+        else if (e.ChangedButton == MouseButton.Right)
+        {
+            SendButton("right", true);
+            SendButton("right", false);
+            _mouseTrackStarted = false;
+            _mouseRightClickPending = false;
+        }
+        e.Handled = true;
+    }
+
+    private void TouchSurface_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_mouseTrackStarted || e.LeftButton != MouseButtonState.Pressed)
+        {
+            return;
+        }
+
+        Point point = e.GetPosition(TouchSurface);
+        Point delta = Subtract(point, _mouseTrackPoint);
+        if (GetDistance(point, _mouseTrackPoint) > 3)
+        {
+            if (!_mouseDragStarted)
+            {
+                if (!_dragLockActive)
+                {
+                    SendButton("left", true);
+                }
+                _mouseDragStarted = true;
+            }
+
+            SendMove(delta);
+        }
+
+        _mouseTrackPoint = point;
+        e.Handled = true;
+    }
+
+    private void TouchSurface_MouseUp(object sender, MouseButtonEventArgs e)
+    {
+        if (TouchSurface.IsMouseCaptured)
+        {
+            TouchSurface.ReleaseMouseCapture();
+        }
+
+        if (_mouseTrackStarted && e.ChangedButton == MouseButton.Left)
+        {
+            if (_mouseDragStarted)
+            {
+                if (!_dragLockActive)
+                {
+                    SendButton("left", false);
+                }
+            }
+            else
+            {
+                SendButton("left", true);
+                SendButton("left", false);
+            }
+        }
+
+        _mouseTrackStarted = false;
+        _mouseDragStarted = false;
+        _mouseRightClickPending = false;
+        e.Handled = true;
+    }
+
+    private void TouchSurface_MouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (_client is null)
+        {
+            SetStatus("Bitte zuerst eine Verbindung zum Empfänger herstellen.");
+            e.Handled = true;
+            return;
+        }
+
+        int delta = Math.Clamp((int)(e.Delta * ScrollSensitivitySlider.Value / 2), -240, 240);
+        SendWheel(0, delta);
+        e.Handled = true;
     }
 
     private bool IsControlPanelTouch(DependencyObject? source)
@@ -831,7 +932,12 @@ public partial class MainWindow : Window
         bool released = SendButton(button, false);
         if (pressed && released)
         {
-            SetStatus(button == "left" ? "Linksklick gesendet." : "Rechtsklick gesendet.");
+            SetStatus(button switch
+            {
+                "left" => "Linksklick gesendet.",
+                "middle" => "Mittelklick gesendet.",
+                _ => "Rechtsklick gesendet."
+            });
         }
     }
 
@@ -983,6 +1089,12 @@ public partial class MainWindow : Window
 
     private void SendText_Click(object sender, RoutedEventArgs e)
     {
+        if (_client is null)
+        {
+            SetStatus("Bitte zuerst eine Verbindung zum Empfänger herstellen.");
+            return;
+        }
+
         if (TextToSendBox.Text.Length > 512)
         {
             SetStatus("Text senden ist auf 512 Zeichen pro Vorgang begrenzt.");

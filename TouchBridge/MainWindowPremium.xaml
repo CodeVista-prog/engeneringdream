@@ -238,7 +238,10 @@
                                 PreviewTouchDown="TouchSurface_TouchDown"
                                 PreviewTouchMove="TouchSurface_TouchMove"
                                 PreviewTouchUp="TouchSurface_TouchUp"
-                                PreviewMouseDown="TouchSurface_MouseDown">
+                                PreviewMouseDown="TouchSurface_MouseDown"
+                                PreviewMouseMove="TouchSurface_MouseMove"
+                                PreviewMouseUp="TouchSurface_MouseUp"
+                                PreviewMouseWheel="TouchSurface_MouseWheel">
                             <Grid>
                                 <Border Height="1" VerticalAlignment="Top"
                                         Margin="28,0" Background="#45FFFFFF" Opacity="0.65"/>
@@ -307,7 +310,7 @@
                                           HorizontalAlignment="Right"
                                           VerticalAlignment="Bottom"
                                           Margin="0,0,16,14"
-                                          Header="⌘"
+                                          Header="Bedienfeld"
                                           ExpandDirection="Up">
                                     <Border Width="540" MaxHeight="460"
                                             Margin="0,8,0,0"
@@ -431,6 +434,8 @@
                                                             Margin="0,0,6,6" Click="MouseButton_Click"/>
                                                     <Button Content="Rechtsklick" Tag="right"
                                                             Margin="0,0,6,6" Click="MouseButton_Click"/>
+                                                    <Button Content="Mittel" Tag="middle"
+                                                            Margin="0,0,6,6" Click="MouseButton_Click"/>
                                                     <ToggleButton x:Name="DragLockButton"
                                                                   Content="Ziehen halten"
                                                                   Margin="0,0,6,6"
@@ -484,6 +489,10 @@
                                                     <Button Content="Sperren" Tag="WIN+L" Margin="3" Click="Shortcut_Click"/>
                                                     <Button Content="Taskmanager" Tag="CTRL+SHIFT+ESC" Margin="3" Click="Shortcut_Click"/>
                                                     <Button Content="Schnell" Tag="WIN+A" Margin="3" Click="Shortcut_Click"/>
+                                                    <Button Content="Desktop links" Tag="WIN+CTRL+LEFT" Margin="3" Click="Shortcut_Click"/>
+                                                    <Button Content="Desktop rechts" Tag="WIN+CTRL+RIGHT" Margin="3" Click="Shortcut_Click"/>
+                                                    <Button Content="Links andocken" Tag="WIN+LEFT" Margin="3" Click="Shortcut_Click"/>
+                                                    <Button Content="Rechts andocken" Tag="WIN+RIGHT" Margin="3" Click="Shortcut_Click"/>
                                                 </UniformGrid>
 
                                                 <TextBlock Text="NAVIGATION"
@@ -514,6 +523,10 @@
                                                     <Button Content="Wiedergabe" Tag="MEDIAPLAY" Margin="3" Click="Shortcut_Click"/>
                                                     <Button Content="Nächster" Tag="MEDIANEXT" Margin="3" Click="Shortcut_Click"/>
                                                     <Button Content="Stumm" Tag="VOLUMEMUTE" Margin="3" Click="Shortcut_Click"/>
+                                                    <Button Content="Lautstärke +" Tag="VOLUMEUP" Margin="3" Click="Shortcut_Click"/>
+                                                    <Button Content="Lautstärke -" Tag="VOLUMEDOWN" Margin="3" Click="Shortcut_Click"/>
+                                                    <Button Content="Helligkeit +" Tag="BRIGHTNESSUP" Margin="3" Click="Shortcut_Click"/>
+                                                    <Button Content="Helligkeit -" Tag="BRIGHTNESSDOWN" Margin="3" Click="Shortcut_Click"/>
                                                     <Button Content="Rechner" Tag="launcher:calc" Margin="3" Click="Launch_Click"/>
                                                     <Button Content="Editor" Tag="launcher:notepad" Margin="3" Click="Launch_Click"/>
                                                     <Button Content="Browser" Tag="launcher:browser" Margin="3" Click="Launch_Click"/>

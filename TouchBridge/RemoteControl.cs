@@ -721,6 +721,10 @@ internal sealed class RemoteReceiver
                 _status($"Bildschirmfreigabe fehlgeschlagen: {ex.Message}");
                 await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
             }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                break;
+            }
         }
     }
 
