@@ -13,7 +13,7 @@ Ziel der juengsten Aenderungen: hochwertige, dunkle, trackpad-zentrierte Oberfla
 ## Aktueller Verifikationsstatus
 
 - Die Oberfläche wurde auf eine einzelne, hochwertige dunkle Trackpad-Fläche reduziert; Verbindung, Empfangen, Sensorik, Bildschirmvorschau und alle erweiterten Funktionen liegen in kompakten Overlays.
-- Das Projekt zielt auf .NET 9 (`net9.0-windows`) und baut mit dem lokal installierten SDK 9.0.321.
+- Das Projekt zielt auf .NET 11 (`net11.0-windows`) und baut mit dem lokal installierten SDK 11.0.101.
 
 - .NET 9 SDK `9.0.321` ist ohne Administratorrechte unter `%USERPROFILE%\.dotnet` installiert.
 - `dotnet build .\TouchBridge\TouchBridge.csproj -c Debug --no-restore`: am 2026-12-09 erfolgreich, 0 Warnungen, 0 Fehler.

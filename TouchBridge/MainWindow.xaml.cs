@@ -98,7 +98,7 @@ public partial class MainWindow : Window
         ReceiverPanel.Visibility = IsReceiverMode ? Visibility.Visible : Visibility.Collapsed;
         AddressBox.IsEnabled = _client is null;
         CodeBox.IsEnabled = _client is null;
-        QuickControlsExpander.IsEnabled = !IsReceiverMode;
+        QuickControlsExpander.IsEnabled = true;
         if (IsReceiverMode)
         {
             RefreshOwnIp();
@@ -233,7 +233,10 @@ public partial class MainWindow : Window
         IPAddress[] usbAddresses = RemoteSecurity.GetUsbAddresses().ToArray();
         if (usbAddresses.Length == 0)
         {
-            SetStatus("Kein USB-Netzwerkadapter gefunden. USB-Ethernet/RNDIS/Tethering aktivieren.");
+            const string message =
+                "Kein USB-Netzwerkadapter erkannt. Ein normales USB-A-zu-C-Kabel verbindet PCs nicht als Netzwerk; USB-Ethernet/RNDIS oder ein USB-Linkkabel ist erforderlich.";
+            SetStatus(message);
+            SurfaceStatusText.Text = "USB-Netzwerk fehlt";
             return;
         }
 
@@ -331,23 +334,34 @@ public partial class MainWindow : Window
 
     private void CopyPairingData_Click(object sender, RoutedEventArgs e)
     {
+        CopyPairingData(RemoteSecurity.GetConnectionAddresses().FirstOrDefault(), "bevorzugte");
+    }
+
+    private void CopyWifiPairingData_Click(object sender, RoutedEventArgs e)
+    {
+        CopyPairingData(RemoteSecurity.GetWifiAddresses().FirstOrDefault(), "WLAN");
+    }
+
+    private void CopyPairingData(IPAddress? selectedAddress, string networkName)
+    {
         if (string.IsNullOrWhiteSpace(_receiverCode))
         {
             SetStatus("Der Empfänger ist noch nicht gestartet.");
             return;
         }
 
-        string[] usbAddresses = RemoteSecurity.GetUsbAddresses()
-            .Select(address => address.ToString())
-            .ToArray();
-        string[] privateAddresses = RemoteSecurity.GetPrivateAddresses()
-            .Select(address => address.ToString())
-            .ToArray();
-        string addresses = string.Join(", ", usbAddresses.Concat(privateAddresses).Distinct());
+        if (selectedAddress is null)
+        {
+            SetStatus(networkName == "WLAN"
+                ? "Keine aktive private WLAN-Adresse gefunden. Beide PCs mit demselben WLAN verbinden."
+                : "Keine geeignete private IPv4-Adresse gefunden.");
+            return;
+        }
+
         try
         {
-            Clipboard.SetText($"IP: {addresses}\nCODE: {_receiverCode}");
-            SetStatus("IP-Adresse und Verbindungscode kopiert.");
+            Clipboard.SetText($"IP: {selectedAddress}\nCODE: {_receiverCode}");
+            SetStatus($"{networkName}-IP-Adresse und Verbindungscode kopiert.");
         }
         catch (System.Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
         {
@@ -362,21 +376,25 @@ public partial class MainWindow : Window
             return;
         }
 
-        string[] usbAddresses = RemoteSecurity.GetUsbAddresses()
+        OwnIpText.Text = RemoteSecurity.GetConnectionAddresses()
             .Select(address => address.ToString())
-            .ToArray();
-        string[] privateAddresses = RemoteSecurity.GetPrivateAddresses()
-            .Select(address => address.ToString())
-            .ToArray();
-        string addresses = string.Join(", ", usbAddresses.Concat(privateAddresses).Distinct());
-        OwnIpText.Text = string.IsNullOrWhiteSpace(addresses)
-            ? "Keine private IPv4-Adresse gefunden"
-            : addresses;
+            .FirstOrDefault() ?? "Keine private IPv4-Adresse gefunden";
         OwnIpText.ToolTip = OwnIpText.Text;
     }
 
     private async void ConnectionButton_Click(object sender, RoutedEventArgs e)
     {
+        bool isConnecting = !IsReceiverMode && _client is null;
+        string? connectionFailure = null;
+        if (isConnecting)
+        {
+            string target = AddressBox.Text.Trim();
+            ConnectionButton.Content = "Verbinde…";
+            SurfaceStatusText.Text = "Verbindung wird aufgebaut";
+            ConnectionStatusText.Text = "Verbindet…";
+            SetStatus($"Verbindungsversuch zu {target}:{RemoteSecurity.Port} läuft…");
+        }
+
         ConnectionButton.IsEnabled = false;
         try
         {
@@ -406,12 +424,22 @@ public partial class MainWindow : Window
                                    System.Security.Cryptography.CryptographicException or
                                    TimeoutException or ObjectDisposedException)
         {
-            SetStatus($"Verbindung fehlgeschlagen: {ex.Message}");
+            connectionFailure = ex.Message;
+            string usbHint = RemoteSecurity.GetUsbAddresses().Any()
+                ? string.Empty
+                : " USB-Hinweis: Ein normales USB-A-zu-C-Kabel stellt zwischen PCs kein Netzwerk bereit; USB-Ethernet/RNDIS oder ein USB-Linkkabel ist nötig.";
+            SetStatus($"Verbindung fehlgeschlagen: {ex.Message}{usbHint}");
         }
         finally
         {
             ConnectionButton.IsEnabled = true;
             UpdateMode();
+            if (connectionFailure is not null)
+            {
+                SurfaceStatusText.Text = "Verbindung fehlgeschlagen";
+                ConnectionStatusText.Text = "Fehler";
+                ConnectionIndicator.Fill = new SolidColorBrush(Color.FromRgb(235, 87, 87));
+            }
         }
     }
 
@@ -1523,17 +1551,22 @@ public partial class MainWindow : Window
         }
 
         _isShuttingDown = true;
-        if (_client is not null)
+        try
         {
-            await DisconnectAsync();
-        }
+            if (_client is not null)
+            {
+                await DisconnectAsync();
+            }
 
-        if (_receiver is not null)
+            if (_receiver is not null)
+            {
+                await StopReceiverAsync();
+            }
+        }
+        finally
         {
-            await StopReceiverAsync();
+            _allowClose = true;
+            _ = Dispatcher.BeginInvoke(Close);
         }
-
-        _allowClose = true;
-        Close();
     }
 }

@@ -6,10 +6,10 @@ The interface is intentionally reduced to one premium dark trackpad surface. Con
 
 ## Build and start
 
-Build with the .NET 9 SDK on Windows:
+Build with the .NET 11 SDK on Windows:
 
 ```powershell
-dotnet restore .\TouchBridge.csproj --configfile "$env:APPDATA\NuGet\NuGet.Config"
+dotnet restore .\TouchBridge.csproj --configfile .\NuGet.Config
 dotnet run --project .\TouchBridge.csproj
 ```
 
@@ -25,9 +25,13 @@ Run the published app on both Windows PCs. They must be on the same private netw
 
 ## USB cable
 
-A normal passive USB-A-to-USB-A cable does not provide Ethernet and will not connect either PC by itself. Use Windows USB-Ethernet/RNDIS tethering, a USB network adapter, or a USB-C/Thunderbolt networking device that appears as an Ethernet adapter. On both PCs, enable the USB network adapter and allow it on the private network.
+A normal passive USB-A-to-C cable does not provide Ethernet and will not connect either PC by itself. Use Windows USB-Ethernet/RNDIS tethering, a USB network adapter, or a purpose-built USB link cable that exposes a network adapter. On both PCs, enable the USB network adapter and allow it on the private network.
 
 On the controller PC, choose **USB suchen**. TouchBridge detects USB/RNDIS/tethering adapters and probes the direct-link subnet for a running receiver. It then fills the target IP; enter or paste the six-digit code and choose **Verbinden**. Standard private-network pairing and certificate approval remain active.
+
+Wi-Fi works as well: connect both PCs to the same Wi-Fi network, switch the receiver to **Empfangen**, and click **WLAN-Daten** to copy that PC's Wi-Fi IP together with its pairing code. Paste the data on the controller and click **Verbinden**. If Windows Firewall prompts, allow TouchBridge on private networks.
+
+If connection fails, confirm that the receiver button shows **Empfänger stoppen**, accept the certificate check on the controller and the incoming-connection prompt on the receiver, and allow TouchBridge through Windows Firewall on private networks on the receiver PC. Guest Wi-Fi and router/client isolation can block traffic between otherwise connected devices.
 
 ## Controls
 

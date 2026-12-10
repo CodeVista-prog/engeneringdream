@@ -375,6 +375,9 @@
                                                         <Button Content="Aktualisieren"
                                                                 Height="34" Margin="8,0,0,0"
                                                                 Click="RefreshOwnIp_Click"/>
+                                                        <Button Content="WLAN-Daten"
+                                                                Height="34" Margin="6,0,0,0"
+                                                                Click="CopyWifiPairingData_Click"/>
                                                         <Button Content="Daten kopieren"
                                                                 Height="34" Margin="6,0,0,0"
                                                                 Click="CopyPairingData_Click"/>

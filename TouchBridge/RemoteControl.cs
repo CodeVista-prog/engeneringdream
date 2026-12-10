@@ -42,9 +42,45 @@ internal static class RemoteSecurity
     public static string GetFingerprint(X509Certificate certificate) =>
         Convert.ToHexString(SHA256.HashData(certificate.GetRawCertData()));
 
-    public static IEnumerable<IPAddress> GetPrivateAddresses() =>
+    public static IEnumerable<IPAddress> GetConnectionAddresses()
+    {
+        return NetworkInterface.GetAllNetworkInterfaces()
+            .Where(network => network.OperationalStatus == OperationalStatus.Up &&
+                              network.NetworkInterfaceType is not NetworkInterfaceType.Loopback and
+                                  not NetworkInterfaceType.Tunnel)
+            .SelectMany(network =>
+            {
+                bool isUsb = IsUsbNetwork(network);
+                bool hasGateway = network.GetIPProperties().GatewayAddresses
+                    .Any(gateway => gateway.Address.AddressFamily == AddressFamily.InterNetwork &&
+                                    !IPAddress.IsLoopback(gateway.Address));
+                int priority = (isUsb ? 1000 : 0) +
+                               (hasGateway ? 100 : 0) +
+                               (network.NetworkInterfaceType == NetworkInterfaceType.Ethernet ? 20 : 0) +
+                               (network.NetworkInterfaceType == NetworkInterfaceType.Wireless80211 ? 10 : 0);
+
+                return network.GetIPProperties().UnicastAddresses
+                    .Select(address => (Address: address.Address, Priority: priority));
+            })
+            .Where(item => item.Address.AddressFamily == AddressFamily.InterNetwork &&
+                           !IPAddress.IsLoopback(item.Address) &&
+                           IsPrivateAddress(item.Address))
+            .OrderByDescending(item => item.Priority)
+            .ThenBy(item => item.Address.ToString(), StringComparer.Ordinal)
+            .Select(item => item.Address)
+            .Distinct();
+    }
+
+    private static bool IsUsbNetwork(NetworkInterface network) =>
+        network.Name.Contains("usb", StringComparison.OrdinalIgnoreCase) ||
+        network.Description.Contains("usb", StringComparison.OrdinalIgnoreCase) ||
+        network.Description.Contains("rndis", StringComparison.OrdinalIgnoreCase) ||
+        network.Description.Contains("remote ndis", StringComparison.OrdinalIgnoreCase) ||
+        network.Description.Contains("tether", StringComparison.OrdinalIgnoreCase);
+
+    public static IEnumerable<IPAddress> GetUsbAddresses() =>
         NetworkInterface.GetAllNetworkInterfaces()
-            .Where(network => network.OperationalStatus == OperationalStatus.Up)
+            .Where(network => network.OperationalStatus == OperationalStatus.Up && IsUsbNetwork(network))
             .SelectMany(network => network.GetIPProperties().UnicastAddresses)
             .Select(address => address.Address)
             .Where(address => address.AddressFamily == AddressFamily.InterNetwork &&
@@ -52,14 +88,10 @@ internal static class RemoteSecurity
                               IsPrivateAddress(address))
             .Distinct();
 
-    public static IEnumerable<IPAddress> GetUsbAddresses() =>
+    public static IEnumerable<IPAddress> GetWifiAddresses() =>
         NetworkInterface.GetAllNetworkInterfaces()
             .Where(network => network.OperationalStatus == OperationalStatus.Up &&
-                              (network.Name.Contains("usb", StringComparison.OrdinalIgnoreCase) ||
-                               network.Description.Contains("usb", StringComparison.OrdinalIgnoreCase) ||
-                               network.Description.Contains("rndis", StringComparison.OrdinalIgnoreCase) ||
-                              network.Description.Contains("remote ndis", StringComparison.OrdinalIgnoreCase) ||
-                               network.Description.Contains("tether", StringComparison.OrdinalIgnoreCase)))
+                              network.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)
             .SelectMany(network => network.GetIPProperties().UnicastAddresses)
             .Select(address => address.Address)
             .Where(address => address.AddressFamily == AddressFamily.InterNetwork &&
@@ -187,6 +219,7 @@ internal sealed class RemoteClient : IAsyncDisposable
         Exception? lastException = null;
         for (int attempt = 1; attempt <= 3; attempt++)
         {
+            status($"Verbinde mit {address}:{RemoteSecurity.Port} ({attempt}/3)…");
             var tcpClient = new TcpClient(address.AddressFamily) { NoDelay = true };
             tcpClient.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.KeepAlive, true);
             SslStream? secureStream = null;
@@ -244,8 +277,19 @@ internal sealed class RemoteClient : IAsyncDisposable
             }
         }
 
+        string diagnosis = lastException switch
+        {
+            SocketException { SocketErrorCode: SocketError.ConnectionRefused } =>
+                "Der Ziel-PC antwortet, aber TouchBridge lauscht dort nicht oder die Firewall weist den Port zurück. Am Ziel-PC „Empfangen“ aktivieren und TouchBridge für private Netzwerke zulassen.",
+            SocketException { SocketErrorCode: SocketError.NetworkUnreachable or SocketError.HostUnreachable } =>
+                "Es gibt keine Route zum Ziel. Beide PCs müssen im selben WLAN/LAN sein; Gast-WLAN oder Geräteisolation verhindern Verbindungen.",
+            SocketException { SocketErrorCode: SocketError.TimedOut } or OperationCanceledException =>
+                "Keine Antwort innerhalb des Zeitlimits. IP-Adresse prüfen, Empfänger starten und WLAN-Geräteisolation sowie Firewall prüfen.",
+            _ =>
+                "Empfänger starten und prüfen, ob beide PCs im selben privaten Netzwerk sind und die Firewall TouchBridge zulässt."
+        };
         throw new IOException(
-            $"Ziel {address}:{RemoteSecurity.Port} ist nicht erreichbar. Empfänger starten und Windows-Firewall für das private Netzwerk prüfen.",
+            $"Verbindung zu {address}:{RemoteSecurity.Port} fehlgeschlagen. {diagnosis} Netzwerkdetails: {lastException?.Message}",
             lastException);
     }
 
